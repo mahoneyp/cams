@@ -14,12 +14,25 @@ android {
         base.archivesName = 'cams'
         testInstrumentationRunner = 'androidx.test.runner.AndroidJUnitRunner'
     }
+    signingConfigs {
+        release {
+            // Stable release key, supplied by CI secrets (see android-build.yml).
+            def ks = System.getenv('KEYSTORE_FILE')
+            if (ks) {
+                storeFile = file(ks)
+                storePassword = System.getenv('KEYSTORE_PASSWORD')
+                keyAlias = System.getenv('KEY_ALIAS')
+                keyPassword = System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled = false
             shrinkResources = false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.debug
+            // Fall back to the debug key for local builds without the keystore.
+            signingConfig = System.getenv('KEYSTORE_FILE') ? signingConfigs.release : signingConfigs.debug
         }
     }
     compileOptions {
