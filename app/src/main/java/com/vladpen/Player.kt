@@ -18,6 +18,11 @@ interface Player {
             "--file-caching=300",
             "--live-caching=0",
             "--network-caching=0",
+            // Low-latency live view: VLC otherwise adds up to 5 s of "jitter
+            // compensation" on top of the caching values above, and slaves
+            // playback to the camera's clock, so the delay creeps up to 1-2 s.
+            "--clock-jitter=0",
+            "--clock-synchro=0",
             "--drop-late-frames",
             "--skip-frames",
             "--image-duration=1",  // for "events" slideshow
