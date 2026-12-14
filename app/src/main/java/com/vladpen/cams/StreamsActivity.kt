@@ -44,6 +44,7 @@ class StreamsActivity : AppCompatActivity(), Layout {
     private lateinit var gestureDetector: VideoGestureDetector
     private var gestureInProgress = 0
     private val watchdogInterval: Long = 10000 // milliseconds
+    private val latencyInterval: Long = 1000 // milliseconds
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -216,6 +217,7 @@ class StreamsActivity : AppCompatActivity(), Layout {
         super.onStart()
         startAll(true)
         handler.postDelayed(runnable, watchdogInterval)
+        handler.postDelayed(latencyRunnable, latencyInterval)
     }
 
     override fun onStop() {
@@ -224,6 +226,7 @@ class StreamsActivity : AppCompatActivity(), Layout {
             f.release()
         }
         handler.removeCallbacks(runnable)
+        handler.removeCallbacks(latencyRunnable)
     }
 
     private fun startAll(init: Boolean = false) {
@@ -244,6 +247,15 @@ class StreamsActivity : AppCompatActivity(), Layout {
                 binding.progressBar.pbLoading.visibility = View.VISIBLE
             }
             handler.postDelayed(this, watchdogInterval)
+        }
+    }
+
+    private val latencyRunnable = object : Runnable {
+        override fun run() {
+            for (f in fragments) {
+                f.checkLatency()
+            }
+            handler.postDelayed(this, latencyInterval)
         }
     }
 

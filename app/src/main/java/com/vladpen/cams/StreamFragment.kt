@@ -1,11 +1,13 @@
 package com.vladpen.cams
 
+import android.net.Uri
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import com.vladpen.LatencyGuard
 import com.vladpen.StreamData
 import com.vladpen.StreamDataModel
 import com.vladpen.Player
@@ -19,6 +21,8 @@ class StreamFragment : Fragment(), Player {
     override lateinit var libVlc: LibVLC
     override lateinit var mediaPlayer: MediaPlayer
     override var volume = 0
+
+    private val latencyGuard = LatencyGuard()
 
     lateinit var stream: StreamDataModel
     var streamId: Int = -1
@@ -64,6 +68,19 @@ class StreamFragment : Fragment(), Player {
 
     fun initPlayer() {
         initPlayer(requireContext(), binding.videoLayout, stream.tcp)
+    }
+
+    override fun start(uri: Uri) {
+        latencyGuard.reset()
+        super.start(uri)
+    }
+
+    /** Reconnects if the live feed has fallen behind real time. */
+    fun checkLatency() {
+        if (latencyGuard.isBehind(mediaPlayer)) {
+            stop()
+            play()
+        }
     }
 
     fun getFrame(): FrameLayout {
